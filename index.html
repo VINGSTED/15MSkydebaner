@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Identity Registration</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161d;
+    --surface-2: #1a1e28;
+    --border: rgba(255,255,255,0.07);
+    --border-focus: rgba(255,255,255,0.18);
+    --text: #eef0f5;
+    --text-muted: #5a5f72;
+    --text-sub: #8a90a4;
+    --accent: #4f8cff;
+    --accent-glow: rgba(79,140,255,0.18);
+    --accent-2: #a78bfa;
+    --success: #34d399;
+    --error: #f87171;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body { height: 100%; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Sora', sans-serif;
+    color: var(--text);
+    min-height: 100dvh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 16px 40px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -20%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 400px;
+    background: radial-gradient(ellipse, rgba(79,140,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+    animation: rise 0.5s cubic-bezier(0.22,1,0.36,1) both;
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, var(--accent) 40%, var(--accent-2) 70%, transparent 100%);
+    opacity: 0.7;
+    z-index: 2;
+  }
+
+  .card-head {
+    padding: 32px 28px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent-glow);
+    border: 1px solid rgba(79,140,255,0.25);
+    border-radius: 100px;
+    padding: 4px 12px 4px 8px;
+    margin-bottom: 16px;
+  }
+
+  .badge-dot {
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity:1; transform:scale(1); }
+    50%      { opacity:.5; transform:scale(.8); }
+  }
+
+  .badge-text {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+
+  .card-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 28px;
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .card-title em {
+    font-style: italic;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .card-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 300;
+    line-height: 1.5;
+  }
+
+  .progress {
+    display: flex;
+    gap: 4px;
+    padding: 20px 28px 0;
+    justify-content: center;
+  }
+
+  .dot {
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: all 0.3s cubic-bezier(0.22,1,0.36,1);
+  }
+
+  .dot.filled {
+    background: var(--accent);
+    width: 16px;
+    border-radius: 100px;
+  }
+
+  .card-body {
+    padding: 24px 28px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .field-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-sub);
+    padding-left: 2px;
+  }
+
+  .input-box { position: relative; }
+
+  .input-box input {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .input-box input::placeholder {
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+
+  .input-box input:focus {
+    border-color: var(--border-focus);
+    background: #1e2230;
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+
+  .input-box input.has-error {
+    border-color: rgba(248,113,113,0.4);
+    box-shadow: 0 0 0 3px rgba(248,113,113,0.1);
+  }
+
+  .field-error {
+    font-size: 11px;
+    color: var(--error);
+    padding-left: 2px;
+    display: none;
+  }
+  .field-error.show { display: block; }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+  }
+
+  .toggle-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .toggle-btn {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    font-family: 'Sora', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+  }
+
+  .toggle-btn svg { opacity: 0.4; transition: opacity 0.2s; flex-shrink: 0; }
+
+  .toggle-btn:hover {
+    border-color: var(--border-focus);
+    color: var(--text);
+  }
+
+  .toggle-btn.active {
+    background: var(--accent-glow);
+    border-color: rgba(79,140,255,0.35);
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .toggle-btn.active svg { opacity: 1; }
+
+  .check {
+    margin-left: auto;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .toggle-btn.active .check { display: flex; }
+
+  .doc-input-wrap input {
+    font-size: 20px;
+    font-weight: 300;
+    letter-spacing: 0.2em;
+    padding-right: 64px;
+  }
+
+  .doc-counter {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    transition: color 0.2s;
+    pointer-events: none;
+  }
+
+  .doc-counter.active { color: var(--accent); }
+  .doc-counter.full   { color: var(--success); }
+
+  .doc-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    padding-left: 2px;
+    font-weight: 300;
+  }
+
+  .submit-section {
+    padding: 8px 28px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .submit-btn {
+    width: 100%;
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 16px 24px;
+    font-family: 'Sora', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    letter-spacing: 0.01em;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .submit-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .submit-btn:hover {
+    background: #6b9fff;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(79,140,255,0.35);
+  }
+
+  .submit-btn:active { transform: translateY(0); box-shadow: none; }
+  .submit-btn.loading { pointer-events: none; opacity: 0.7; }
+
+  .submit-meta {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 300;
+    line-height: 1.7;
+  }
+
+  .submit-meta span { color: var(--text-sub); font-weight: 400; }
+
+  .toast {
+    position: fixed;
+    bottom: max(24px, env(safe-area-inset-bottom, 24px));
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: #1e2230;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 12px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    transition: transform 0.4s cubic-bezier(0.22,1,0.36,1), opacity 0.4s;
+    opacity: 0;
+    pointer-events: none;
+    max-width: 90vw;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  .toast-icon {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; flex-shrink: 0;
+  }
+
+  .toast.success .toast-icon { background: var(--success); color: #000; }
+  .toast.error   .toast-icon { background: var(--error);   color: #000; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Base: always scrollable, never clip top ── */
+  html { height: 100%; overflow-y: auto; }
+  body {
+    min-height: 100%;
+    height: auto;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 32px 16px 40px;
+  }
+
+  /* ── Mobile (≤480px) ── */
+  @media (max-width: 480px) {
+    body {
+      padding: 0 0 env(safe-area-inset-bottom, 24px);
+      background: var(--surface);
+    }
+    body::before { display: none; }
+
+    .card {
+      max-width: 100%;
+      width: 100%;
+      border-radius: 0;
+      border-left: none;
+      border-right: none;
+      border-top: none;
+    }
+
+    .card-head {
+      padding: 20px 20px 18px;
+      padding-top: max(20px, env(safe-area-inset-top, 20px));
+    }
+
+    .badge { margin-bottom: 12px; }
+
+    .card-title { font-size: 17px !important; }
+    .card-sub   { font-size: 12px; }
+
+    .progress { padding: 14px 20px 0; }
+
+    .card-body {
+      padding: 18px 20px 14px;
+      gap: 15px;
+    }
+
+    .input-box input {
+      font-size: 16px;
+      padding: 13px 14px;
+    }
+
+    .doc-input-wrap input {
+      font-size: 17px;
+      letter-spacing: 0.1em;
+      padding-right: 52px;
+    }
+
+    .toggle-btn {
+      padding: 13px 14px;
+      font-size: 13px;
+    }
+
+    .submit-section {
+      padding: 10px 20px 24px;
+      gap: 10px;
+    }
+
+    .submit-btn {
+      padding: 16px 24px;
+      font-size: 15px;
+    }
+
+    .submit-meta { font-size: 11px; }
+
+    .toast {
+      font-size: 12px;
+      padding: 10px 16px;
+      bottom: 24px;
+    }
+  }
+
+  /* ── Tablet (481px – 768px) ── */
+  @media (min-width: 481px) and (max-width: 768px) {
+    body {
+      padding: 32px 24px 48px;
+      align-items: flex-start;
+    }
+
+    .card {
+      max-width: 500px;
+      border-radius: 20px;
+    }
+
+    .card-head { padding: 26px 24px 20px; }
+
+    .card-body {
+      padding: 20px 24px 16px;
+      gap: 16px;
+    }
+
+    .submit-section { padding: 8px 24px 28px; }
+
+    .input-box input {
+      font-size: 16px;
+      padding: 13px 16px;
+    }
+
+    .doc-input-wrap input { font-size: 18px; }
+  }
+
+  /* ── Desktop (>768px) ── */
+  @media (min-width: 769px) {
+    body {
+      align-items: center;
+      min-height: 100dvh;
+      padding: 40px 16px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+
+  <div class="card-head">
+    <div class="badge">
+      <div class="badge-dot"></div>
+      <span class="badge-text">Registration Form</span>
+    </div>
+    <div class="card-title" style="font-family:'Sora',sans-serif;font-weight:700;font-size:22px;color:#fff;-webkit-text-fill-color:#fff;background:none;">VINGSTED 15M SKYDEBANER</div>
+    <div class="card-sub">Enter your details below to register your identity document.</div>
+  </div>
+
+  <div class="progress">
+    <div class="dot filled" id="d1"></div>
+    <div class="dot" id="d2"></div>
+    <div class="dot" id="d3"></div>
+    <div class="dot" id="d4"></div>
+    <div class="dot" id="d5"></div>
+  </div>
+
+  <div class="card-body">
+
+    <div class="field">
+      <label class="field-label" for="firstName">First Name</label>
+      <div class="input-box">
+        <input type="text" id="firstName" placeholder="Given name"
+          autocomplete="given-name" oninput="updateProgress()" />
+      </div>
+      <span class="field-error" id="firstNameErr">Please enter your first name</span>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="lastName">Last Name</label>
+      <div class="input-box">
+        <input type="text" id="lastName" placeholder="Family name"
+          autocomplete="family-name" oninput="updateProgress()" />
+      </div>
+      <span class="field-error" id="lastNameErr">Please enter your last name</span>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field">
+      <label class="field-label">Document Type</label>
+      <div class="toggle-group">
+        <button type="button" class="toggle-btn active" id="btnPassport" onclick="setType('passport')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 21v-2a5 5 0 0 1 10 0v2"/></svg>
+          Passport
+          <div class="check">
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 6 5 9 10 3"/></svg>
+          </div>
+        </button>
+        <button type="button" class="toggle-btn" id="btnLicense" onclick="setType('license')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          Driver's License
+          <div class="check">
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 6 5 9 10 3"/></svg>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="docNumber">Document Number</label>
+      <div class="input-box doc-input-wrap">
+        <input type="text" id="docNumber"
+          placeholder="— — — — — — — — —"
+          inputmode="text" maxlength="9"
+          oninput="onDocInput(this); updateProgress()"
+          autocomplete="off" spellcheck="false"
+        />
+        <span class="doc-counter" id="counter">0/9</span>
+      </div>
+      <span class="doc-hint" id="docHint">Passport · up to 9 alphanumeric characters</span>
+      <span class="field-error" id="docErr">Please enter a valid document number</span>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field">
+      <label class="field-label" for="ccEmail">Send Copy To (optional)</label>
+      <div class="input-box">
+        <input type="email" id="ccEmail" placeholder="your@email.com"
+          autocomplete="email" oninput="updateProgress()" />
+      </div>
+      <span class="field-error" id="ccEmailErr">Please enter a valid email address</span>
+    </div>
+
+  </div>
+
+  <div class="submit-section">
+    <button class="submit-btn" id="submitBtn" onclick="handleSubmit()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      Save &amp; Send
+    </button>
+    <div class="submit-meta">
+      Sending securely to<br>
+      <span>VINGSTED</span>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast">
+  <div class="toast-icon" id="toastIcon">✓</div>
+  <span id="toastMsg"></span>
+</div>
+
+<script>
+  let docType = 'passport';
+  const maxLen = { passport: 9, license: 14 };
+  const hints  = {
+    passport: 'Passport · up to 9 alphanumeric characters',
+    license:  "Driver's License · up to 14 numeric digits"
+  };
+
+  function setType(type) {
+    docType = type;
+    const inp = document.getElementById('docNumber');
+    const max = maxLen[type];
+    inp.maxLength = max;
+    inp.value = '';
+    inp.placeholder = type === 'passport' ? '— — — — — — — — —' : '— — — — — — — — — — — — — —';
+    document.getElementById('counter').textContent = `0/${max}`;
+    document.getElementById('counter').className = 'doc-counter';
+    document.getElementById('docHint').textContent = hints[type];
+    document.getElementById('btnPassport').classList.toggle('active', type === 'passport');
+    document.getElementById('btnLicense').classList.toggle('active', type === 'license');
+    clearErr('docErr');
+    inp.classList.remove('has-error');
+    updateProgress();
+  }
+
+  function onDocInput(el) {
+    const max = maxLen[docType];
+    if (docType === 'license') {
+      el.value = el.value.replace(/\D/g, '').slice(0, max);
+    } else {
+      el.value = el.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, max);
+    }
+    const len = el.value.length;
+    const c = document.getElementById('counter');
+    c.textContent = `${len}/${max}`;
+    c.className = 'doc-counter' + (len === max ? ' full' : len > 0 ? ' active' : '');
+    clearErr('docErr');
+    el.classList.remove('has-error');
+  }
+
+  function updateProgress() {
+    const first = document.getElementById('firstName').value.trim();
+    const last  = document.getElementById('lastName').value.trim();
+    const doc   = document.getElementById('docNumber').value.trim();
+    const cc    = document.getElementById('ccEmail').value.trim();
+    let filled  = 1;
+    if (first) filled = 2;
+    if (first && last) filled = 3;
+    if (first && last && doc) filled = 4;
+    if (first && last && doc && cc) filled = 5;
+    ['d1','d2','d3','d4','d5'].forEach((id, i) => {
+      document.getElementById(id).classList.toggle('filled', i < filled);
+    });
+  }
+
+  function showErr(id, inputId) {
+    document.getElementById(id).classList.add('show');
+    if (inputId) document.getElementById(inputId).classList.add('has-error');
+  }
+
+  function clearErr(id) { document.getElementById(id).classList.remove('show'); }
+
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    document.getElementById('toastIcon').textContent = type === 'success' ? '✓' : '!';
+    document.getElementById('toastMsg').textContent = msg;
+    t.className = `toast show ${type}`;
+    setTimeout(() => { t.className = 'toast'; }, 4500);
+  }
+
+  function handleSubmit() {
+    let valid = true;
+    const first = document.getElementById('firstName').value.trim();
+    const last  = document.getElementById('lastName').value.trim();
+    const doc   = document.getElementById('docNumber').value.trim();
+    const cc    = document.getElementById('ccEmail').value.trim();
+
+    if (!first) { showErr('firstNameErr', 'firstName'); valid = false; } else clearErr('firstNameErr');
+    if (!last)  { showErr('lastNameErr',  'lastName');  valid = false; } else clearErr('lastNameErr');
+
+    const docOk = docType === 'license' ? /^\d{1,14}$/.test(doc) : doc.length >= 1;
+    if (!docOk) { showErr('docErr', 'docNumber'); valid = false; } else clearErr('docErr');
+
+    // CC is optional but must be valid if filled in
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (cc && !emailRegex.test(cc)) { showErr('ccEmailErr', 'ccEmail'); valid = false; } else clearErr('ccEmailErr');
+
+    if (!valid) return;
+
+    const typeLabel = docType === 'passport' ? 'Passport' : "Driver's License";
+    const subject = encodeURIComponent(`Identity Registration - ${first} ${last}`);
+    const body = encodeURIComponent(
+      `IDENTITY REGISTRATION\n` +
+      `----------------------------\n\n` +
+      `First Name:\n${first}\n\n` +
+      `Last Name:\n${last}\n\n` +
+      `Document Type:\n${typeLabel}\n\n` +
+      `Document No.:\n${doc}\n\n` +
+      `----------------------------\n` +
+      `Submitted via VINGSTED 15M SKYDEBANER Registration Form`
+    );
+
+    const ccParam = cc ? `&cc=${encodeURIComponent(cc)}` : '';
+
+    const btn = document.getElementById('submitBtn');
+    btn.classList.add('loading');
+    btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="animation:spin 0.8s linear infinite"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Opening…`;
+
+    const a = document.createElement('a');
+    a.href = `mailto:Skydebaner@vingsted.dk?subject=${subject}&body=${body}${ccParam}`;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    setTimeout(() => {
+      btn.classList.remove('loading');
+      btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Save &amp; Send`;
+      showToast(cc ? 'Email client opened — CC included' : 'Email client opened — press Send', 'success');
+    }, 1500);
+  }
+</script>
+</body>
+</html>
